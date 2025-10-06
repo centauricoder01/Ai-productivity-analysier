@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voice Assistant</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 100%;
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      color: #333;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      font-size: 14px;
+      color: #666;
+    }
+
+    .mic-container {
+      display: flex;
+      justify-content: center;
+      margin: 24px 0;
+    }
+
+    .mic-button {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      font-size: 32px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .mic-button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+
+    .mic-button.listening {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.1);
+      }
+    }
+
+    .status {
+      text-align: center;
+      margin: 16px 0;
+      font-size: 14px;
+      color: #666;
+      min-height: 20px;
+    }
+
+    .status.listening {
+      color: #f5576c;
+      font-weight: 600;
+    }
+
+    .status.processing {
+      color: #667eea;
+      font-weight: 600;
+    }
+
+    .transcript-container {
+      margin-top: 20px;
+    }
+
+    .transcript-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .transcript {
+      background: #f7f7f7;
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 60px;
+      max-height: 150px;
+      overflow-y: auto;
+      font-size: 14px;
+      color: #333;
+      line-height: 1.6;
+      border: 1px solid #e0e0e0;
+    }
+
+    .transcript:empty::before {
+      content: "Your transcription will appear here...";
+      color: #999;
+      font-style: italic;
+    }
+
+    .response-container {
+      margin-top: 16px;
+    }
+
+    .response {
+      background: #e8f4f8;
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 60px;
+      max-height: 150px;
+      overflow-y: auto;
+      font-size: 14px;
+      color: #333;
+      line-height: 1.6;
+      border: 1px solid #b3dbe8;
+    }
+
+    .response:empty::before {
+      content: "AI response will appear here...";
+      color: #999;
+      font-style: italic;
+    }
+
+    .api-key-section {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .api-key-input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .api-key-input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .save-button {
+      width: 100%;
+      padding: 10px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .save-button:hover {
+      background: #5568d3;
+    }
+
+    .shortcut-hint {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 12px;
+      color: #999;
+    }
+
+    .blocked-sites-section {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .blocked-site-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: #f7f7f7;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      border-left: 4px solid #ef4444;
+    }
+
+    .site-info {
+      flex: 1;
+    }
+
+    .site-name {
+      font-weight: 600;
+      color: #333;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .timer-display {
+      display: inline-block;
+      background: #fee;
+      color: #dc2626;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: monospace;
+    }
+
+    .unblock-btn {
+      padding: 4px 12px;
+      background: #ef4444;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .unblock-btn:hover {
+      background: #dc2626;
+    }
+
+    .error {
+      background: #fee;
+      border: 1px solid #fcc;
+      color: #c33;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🎤 Voice Assistant</h1>
+      <p>Click the mic or press Ctrl+Shift+V</p>
+    </div>
+
+    <div class="mic-container">
+      <button class="mic-button" id="micButton">
+        <span id="micIcon">🎤</span>
+      </button>
+    </div>
+
+    <div class="status" id="status">Ready to listen</div>
+
+    <div class="transcript-container">
+      <div class="transcript-label">What you said:</div>
+      <div class="transcript" id="transcript"></div>
+    </div>
+
+    <div class="blocked-sites-section">
+      <div class="transcript-label">🚫 Blocked Sites:</div>
+      <div id="blockedSitesList"></div>
+    </div>
+
+    <div class="blocked-sites-section">
+      <div class="transcript-label">⏰ Active Timer:</div>
+      <div id="activeTimerDisplay"></div>
+    </div>
+
+    <div class="shortcut-hint">
+      💡 Tip: Press Ctrl+Shift+V (Cmd+Shift+V on Mac) to quickly open and start listening
+    </div>
+
+    <div id="errorMessage" style="display: none;" class="error"></div>
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+
+</html>
